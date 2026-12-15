@@ -169,7 +169,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       - name: Download WASM artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: arkhe-wasm-artifacts
           path: web/public/wasm
