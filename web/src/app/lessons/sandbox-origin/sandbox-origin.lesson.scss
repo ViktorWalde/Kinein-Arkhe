@@ -1,0 +1,32 @@
+.lesson-stage {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.viewport-3d {
+  width: 100%;
+  height: 100%;
+}
+
+.hud-overlay {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10;
+}
+
+.wasm-banner {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  max-width: 34rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: rgba(127, 29, 29, 0.9);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #fecaca;
+  font-size: 0.85rem;
+  z-index: 10;
+}

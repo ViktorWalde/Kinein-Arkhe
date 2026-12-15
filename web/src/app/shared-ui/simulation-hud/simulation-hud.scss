@@ -1,0 +1,107 @@
+.hud-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 21rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #e2e8f0;
+  backdrop-filter: blur(10px);
+}
+
+.hud-header {
+  h2 {
+    margin: 0.35rem 0 0.25rem;
+    font-size: 1.15rem;
+  }
+
+  .phase-badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.16);
+    color: #38bdf8;
+  }
+
+  .question {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #94a3b8;
+    line-height: 1.45;
+  }
+}
+
+.playback-controls {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 0.5rem;
+
+  button {
+    padding: 0.5rem 0.65rem;
+    border: none;
+    border-radius: 0.45rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: #0284c7;
+    color: #f8fafc;
+  }
+
+  .btn-secondary {
+    background: #1e293b;
+    color: #e2e8f0;
+  }
+}
+
+h3 {
+  margin: 0 0 0.6rem;
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
+.param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+
+  input[type='range'] {
+    width: 100%;
+    accent-color: #38bdf8;
+  }
+}
+
+.param-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.86rem;
+}
+
+.param-value {
+  font-variant-numeric: tabular-nums;
+  color: #38bdf8;
+}
+
+.formula-card {
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.5rem;
+  background: rgba(30, 41, 59, 0.65);
+
+  .formula-label {
+    display: block;
+    font-size: 0.76rem;
+    color: #94a3b8;
+    margin-bottom: 0.25rem;
+  }
+}

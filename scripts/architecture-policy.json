@@ -1,0 +1,35 @@
+{
+  "$schema_note": "Kinein Arkhe architectural discipline policy — measured strictly by responsibilities, cohesion, complexity, and layer boundaries (NEVER by raw line count).",
+  "tiers": {
+    "specialized": {
+      "description": "Leaf / specialized / non-fundamental files (e.g., individual simulations, didactic 3D primitives, lazy-loaded lessons, isolated UI components). Expected to own 1 focused responsibility without accumulating unrelated domains.",
+      "minResponsibilities": 1,
+      "maxConcreteClasses": 1,
+      "maxPublicMethodsPerClass": 8,
+      "maxInjectedDependencies": 4,
+      "maxInternalDomains": 3,
+      "maxExportedRuntimeUnits": 4
+    },
+    "fundamental": {
+      "description": "Core / structural / infrastructure files (e.g., C++ core math/physics/registry/bindings, TS WASM bridge, ThreeRenderer3D orchestrator). Must cohesively group at least 2 related responsibilities (avoiding over-fragmented 1-operation micro-files) while remaining strictly bounded against God files.",
+      "minResponsibilities": 2,
+      "maxConcreteClasses": 2,
+      "maxPublicMethodsPerClass": 12,
+      "maxInjectedDependencies": 4,
+      "maxInternalDomains": 3,
+      "maxExportedRuntimeUnits": 6
+    },
+    "contract": {
+      "description": "Pure contracts, interfaces, type declarations, DI tokens, route tables, and registries. Focused on declarative boundaries.",
+      "minResponsibilities": 1,
+      "maxConcreteClasses": 1,
+      "maxPublicMethodsPerClass": 10,
+      "maxInjectedDependencies": 2,
+      "maxInternalDomains": 3,
+      "maxExportedRuntimeUnits": 8
+    }
+  },
+  "wasm": {
+    "maxReleaseBinaryBytes": 524288
+  }
+}

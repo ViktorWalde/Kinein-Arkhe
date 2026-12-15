@@ -1,0 +1,55 @@
+<aside class="hud-panel" aria-label="Controles da simulação">
+  <header class="hud-header">
+    <span class="phase-badge">Fase {{ config().phase }}</span>
+    <h2>{{ config().title }}</h2>
+    <p class="question">{{ config().motivatingQuestion }}</p>
+  </header>
+
+  <section class="playback-controls" aria-label="Controles de tempo">
+    <button type="button" class="btn-primary" (click)="togglePlay.emit()">
+      {{ isPlaying() ? 'Pausar' : 'Reproduzir' }}
+    </button>
+    <button type="button" class="btn-secondary" (click)="stepOnce.emit()">+1 Passo</button>
+    <button type="button" class="btn-secondary" (click)="resetSimulation.emit()">Reiniciar</button>
+  </section>
+
+  @if (config().parameters.length > 0) {
+    <section class="parameters" aria-label="Parâmetros">
+      <h3>Parâmetros</h3>
+      @for (param of config().parameters; track param.paramId) {
+        <div class="param-row">
+          <div class="param-label">
+            <label [for]="'param-' + param.paramId"> {{ param.label }} ({{ param.symbol }}) </label>
+            <span class="param-value">
+              {{ valueFor(param.paramId, param.defaultValue).toFixed(2) }}
+              @if (param.unit) {
+                {{ param.unit }}
+              }
+            </span>
+          </div>
+          <input
+            type="range"
+            [id]="'param-' + param.paramId"
+            [min]="param.min"
+            [max]="param.max"
+            [step]="param.step"
+            [value]="valueFor(param.paramId, param.defaultValue)"
+            (input)="onSliderInput(param.paramId, $event)"
+          />
+        </div>
+      }
+    </section>
+  }
+
+  @if (config().formulas.length > 0) {
+    <section class="formulas" aria-label="Equações">
+      <h3>Equações</h3>
+      @for (formula of config().formulas; track formula.label) {
+        <div class="formula-card">
+          <span class="formula-label">{{ formula.label }}</span>
+          <arkhe-katex-formula [latex]="formula.latex" />
+        </div>
+      }
+    </section>
+  }
+</aside>

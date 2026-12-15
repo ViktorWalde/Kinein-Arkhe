@@ -1,0 +1,21 @@
+<div class="lesson-stage">
+  <div #canvasHost class="viewport-3d" role="region" aria-label="Cena interativa 3D"></div>
+
+  <div class="hud-overlay">
+    <arkhe-simulation-hud
+      [config]="config"
+      [isPlaying]="isPlaying()"
+      [paramValues]="paramValues()"
+      (togglePlay)="onTogglePlay()"
+      (stepOnce)="onStepOnce()"
+      (resetSimulation)="onReset()"
+      (paramChange)="onParamChange($event)"
+    />
+  </div>
+
+  @if (wasmError(); as errorText) {
+    <div class="wasm-banner" role="status">
+      <strong>Engine WASM não carregada:</strong> {{ errorText }}
+    </div>
+  }
+</div>

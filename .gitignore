@@ -1,0 +1,53 @@
+# Build directories (CMake / CLion / Emscripten)
+/build/
+/cmake-build-*/
+/out/
+compile_commands.json
+CMakeUserPresets.json
+
+# Generated WASM artifacts copied into web
+/web/public/wasm/*.wasm
+/web/public/wasm/*.mjs
+/web/public/wasm/*.js
+/web/public/wasm/*.wasm.map
+
+# Node / Angular
+/web/node_modules/
+/web/dist/
+/web/.angular/
+/web/coverage/
+npm-debug.log*
+*.log
+
+# C++ / clangd caches
+/.cache/
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Local environment, secrets & personal notes
+.env
+.env.*
+!.env.example
+*.local
+/.local/
+
+# IDEs, editors & local AI assistant files
+/.idea/
+/.vscode/
+/.claude/
+/.gemini/
+/.cursor/
+/.agent/
+*.swp
+*.swo
+*~
+
+# OS artifacts
+.DS_Store
+Thumbs.db
