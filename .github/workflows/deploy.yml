@@ -54,7 +54,7 @@ jobs:
         run: npx ng build --configuration production --base-href "/${{ github.event.repository.name }}/"
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: web/dist/kinein-arkhe-web/browser
 
