@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(git rev-parse --show-toplevel)"
+cd "${ROOT_DIR}"
+
+echo "[pre-commit] Checking architecture, layer boundaries, and responsibility discipline..."
+node scripts/check-architecture.mjs
+
+echo "[pre-commit] Checking C++ formatting..."
+./scripts/check-format.sh
+
+if [[ -d web/node_modules ]]; then
+    echo "[pre-commit] Checking Web formatting & ESLint..."
+    (cd web && npm run format:check && npm run lint)
+else
+    echo "[pre-commit] Skipping Web checks (web/node_modules not installed)."
+fi
+
+echo "[pre-commit] All fast discipline checks passed."

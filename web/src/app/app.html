@@ -1,0 +1,16 @@
+<div class="app-shell">
+  <nav class="top-bar" aria-label="Navegação de aulas">
+    <span class="brand">Kinein Arkhe</span>
+    <div class="lesson-links">
+      @for (lesson of lessons; track lesson.slug) {
+        <a [routerLink]="['/lessons', lesson.slug]" routerLinkActive="active">
+          F{{ lesson.phase }} · {{ lesson.title }}
+        </a>
+      }
+    </div>
+  </nav>
+
+  <main class="stage-outlet">
+    <router-outlet />
+  </main>
+</div>

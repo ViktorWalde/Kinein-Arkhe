@@ -1,0 +1,211 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  discipline:
+    name: Layer 1 — Discipline, Architecture & Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install clang-format
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-format
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Audit architecture, layer boundaries, OCP, RAII & responsibilities
+        run: node scripts/check-architecture.mjs --verbose
+
+      - name: Check C++ formatting (clang-format)
+        run: ./scripts/check-format.sh
+
+      - name: Check Web formatting (Prettier)
+        working-directory: web
+        run: npm run format:check
+
+      - name: Check Web static analysis & boundaries (ESLint + Angular ESLint)
+        working-directory: web
+        run: npm run lint
+
+  engine-native-debug:
+    name: Layer 2a — Engine C++23 Native Debug (ASan/UBSan + Catch2 + clang-tidy)
+    runs-on: ubuntu-24.04
+    needs: [discipline]
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install C++23 toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake \
+            ninja-build \
+            clang \
+            clang-tidy
+
+      - name: Configure Native Debug (ASan + UBSan)
+        run: cmake --preset native-debug
+
+      - name: Build Native Debug
+        run: cmake --build --preset native-debug
+
+      - name: Run Catch2 unit tests (Debug + Sanitizers)
+        run: ctest --preset native-debug --output-on-failure
+
+      - name: Run clang-tidy (warnings-as-errors across core, simulations, headers & tests)
+        run: |
+          find engine/src/core engine/src/simulations engine/tests -name '*.cpp' -print0 \
+            | xargs -0 clang-tidy --warnings-as-errors='*' -p build/native-debug
+
+  engine-native-release:
+    name: Layer 2b — Engine C++23 Native Release (-O3 + Catch2)
+    runs-on: ubuntu-24.04
+    needs: [discipline]
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install C++23 toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake \
+            ninja-build \
+            clang
+
+      - name: Configure Native Release
+        run: cmake --preset native-release
+
+      - name: Build Native Release
+        run: cmake --build --preset native-release
+
+      - name: Run Catch2 unit tests (Release)
+        run: ctest --preset native-release --output-on-failure
+
+  engine-wasm:
+    name: Layer 3 — Engine WASM (Emscripten + SIMD128 + Runtime Contract)
+    runs-on: ubuntu-24.04
+    needs: [discipline]
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Ninja and CMake
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build
+
+      - name: Setup Emscripten SDK
+        uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: latest
+
+      - name: Build WASM Release
+        run: ./scripts/build-wasm.sh release
+
+      - name: Setup Node.js for WASM contract test
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Run WASM runtime contract & Zero-Copy HEAPF32 test
+        run: node scripts/test-wasm-contract.mjs
+
+      - name: Upload WASM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: arkhe-wasm-artifacts
+          path: |
+            web/public/wasm/arkhe_wasm.mjs
+            web/public/wasm/arkhe_wasm.wasm
+          if-no-files-found: error
+
+  web-verify:
+    name: Layer 4 — Web Platform (Vitest + Production Bundle)
+    runs-on: ubuntu-24.04
+    needs: [discipline, engine-wasm]
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Download WASM artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: arkhe-wasm-artifacts
+          path: web/public/wasm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests (Vitest)
+        env:
+          NG_CLI_ANALYTICS: 'false'
+        run: npm run test:ci
+
+      - name: Production build (Angular + bundle budgets)
+        env:
+          NG_CLI_ANALYTICS: 'false'
+        run: npm run build
+
+  ci-gate:
+    name: CI Gate
+    runs-on: ubuntu-24.04
+    needs:
+      - discipline
+      - engine-native-debug
+      - engine-native-release
+      - engine-wasm
+      - web-verify
+    if: always()
+    steps:
+      - name: Verify all CI layers succeeded
+        run: |
+          if [[ "${{ needs.discipline.result }}" != "success" ]] ||
+             [[ "${{ needs.engine-native-debug.result }}" != "success" ]] ||
+             [[ "${{ needs.engine-native-release.result }}" != "success" ]] ||
+             [[ "${{ needs.engine-wasm.result }}" != "success" ]] ||
+             [[ "${{ needs.web-verify.result }}" != "success" ]]; then
+            echo "One or more CI layers failed." >&2
+            exit 1
+          fi
+          echo "All Kinein Arkhe CI layers passed."
