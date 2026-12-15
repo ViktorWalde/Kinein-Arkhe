@@ -3,9 +3,9 @@
 #include "arkhe/core/types.hpp"
 
 #include <algorithm>
-#include <cmath>
 #include <concepts>
 #include <cstdint>
+#include <limits>
 
 namespace arkhe {
 
@@ -14,12 +14,11 @@ class FixedTimestep {
 public:
     explicit constexpr FixedTimestep(float fixedDt = kDefaultFixedDt,
                                      float maxFrameDt = kMaxFrameDt) noexcept
-        : fixedDt_((fixedDt > 0.0F && std::isfinite(fixedDt)) ? fixedDt : kDefaultFixedDt),
-          maxFrameDt_((maxFrameDt > 0.0F && std::isfinite(maxFrameDt)) ? maxFrameDt : kMaxFrameDt) {
-    }
+        : fixedDt_(isValidPositiveDelta(fixedDt) ? fixedDt : kDefaultFixedDt),
+          maxFrameDt_(isValidPositiveDelta(maxFrameDt) ? maxFrameDt : kMaxFrameDt) {}
 
     template <std::invocable<float> StepFn> std::uint32_t advance(float frameDt, StepFn stepFn) {
-        if (!std::isfinite(frameDt) || frameDt <= 0.0F) {
+        if (!isValidPositiveDelta(frameDt)) {
             return 0U;
         }
 
@@ -52,6 +51,10 @@ public:
     }
 
 private:
+    [[nodiscard]] static constexpr bool isValidPositiveDelta(float value) noexcept {
+        return value > 0.0F && value < std::numeric_limits<float>::infinity();
+    }
+
     float fixedDt_;
     float maxFrameDt_;
     float accumulator_ = 0.0F;
